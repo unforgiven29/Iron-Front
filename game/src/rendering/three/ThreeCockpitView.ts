@@ -75,6 +75,7 @@ const MAX_DPR = 1.5;
 /** Smoke puffs kept (fixed GPU buffer size). */
 const SMOKE_MAX = 12000;
 const enuToThree = (v: Vector3): THREE.Vector3 => new THREE.Vector3(v[0], v[2], -v[1]);
+const setEnu = (out: THREE.Vector3, v: Vector3): THREE.Vector3 => out.set(v[0], v[2], -v[1]);
 
 export class ThreeCockpitView {
   private readonly renderer: THREE.WebGLRenderer;
@@ -101,6 +102,13 @@ export class ThreeCockpitView {
   /** External (chase) camera instead of the cockpit eye. */
   private external = false;
   private ownModel: THREE.Group | null = null;
+  /** Scratch objects reused every frame so the render loop does not allocate. */
+  private readonly basis = new THREE.Matrix4();
+  private readonly vRight = new THREE.Vector3();
+  private readonly vUp = new THREE.Vector3();
+  private readonly vBack = new THREE.Vector3();
+  private readonly lookEuler = new THREE.Euler(0, 0, 0, "YXZ");
+  private readonly eyeOffset: THREE.Vector3;
 
   public constructor(
     private readonly container: HTMLElement,
@@ -127,6 +135,7 @@ export class ThreeCockpitView {
     sun.position.set(0.4, 1, 0.3);
     this.scene.add(sun);
 
+    this.eyeOffset = this.bodyToCamera(layout.eyeFromCgM).multiplyScalar(-1);
     this.camera = new THREE.PerspectiveCamera(layout.fieldOfViewDeg, 16 / 9, 0.05, 60000);
     this.fov = layout.fieldOfViewDeg;
     this.scene.add(this.rig, this.world);
@@ -174,10 +183,10 @@ export class ThreeCockpitView {
     this.resize();
     const q = s.bodyToWorld;
     // Camera basis in Three.js coordinates: x = body right, y = body up (-down), z = body aft.
-    const right = enuToThree(rotateVector(q, [0, 1, 0]));
-    const up = enuToThree(rotateVector(q, [0, 0, -1]));
-    const back = enuToThree(rotateVector(q, [-1, 0, 0]));
-    this.rig.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, back));
+    const right = setEnu(this.vRight, rotateVector(q, [0, 1, 0]));
+    const up = setEnu(this.vUp, rotateVector(q, [0, 0, -1]));
+    const back = setEnu(this.vBack, rotateVector(q, [-1, 0, 0]));
+    this.rig.quaternion.setFromRotationMatrix(this.basis.makeBasis(right, up, back));
     // Buffet cue (visual only): small view shake proportional to the aero model's buffet intensity.
     const b = "buffet" in s ? Math.max(0, Math.min(1, (s as { buffet: number }).buffet)) : 0;
     const t = performance.now() / 1000, amp = 0.006 * b;
@@ -195,17 +204,17 @@ export class ThreeCockpitView {
           if (o instanceof THREE.Mesh && o.name !== "canopy") (o.material as THREE.Material).side = ext ? THREE.DoubleSide : THREE.FrontSide;
         });
       }
-      this.ownModel.position.copy(ext ? new THREE.Vector3() : this.bodyToCamera(this.layout.eyeFromCgM).multiplyScalar(-1));
+      if (ext) this.ownModel.position.set(0, 0, 0); else this.ownModel.position.copy(this.eyeOffset);
       this.ownModel.traverse((o) => { if (o.name === "afterburner") o.visible = s.throttle > 0.9; });
     }
     if (ext) {
       // Chase camera orbiting the aircraft (right-drag orbits, wheel zooms via the field of view).
-      const look = new THREE.Euler(this.lookPitch - 0.18, this.lookYaw, 0, "YXZ");
-      this.camera.position.copy(new THREE.Vector3(0, 0, 26).applyEuler(look));
+      const look = this.lookEuler.set(this.lookPitch - 0.18, this.lookYaw, 0, "YXZ");
+      this.camera.position.set(0, 0, 26).applyEuler(look);
       this.camera.quaternion.setFromEuler(look);
     } else {
       this.camera.position.set(0, 0, 0);
-      this.camera.quaternion.setFromEuler(new THREE.Euler(this.lookPitch + (this.layout.cameraPitchOffsetRad ?? 0) + shake[0]!, this.lookYaw + shake[1]!, 0, "YXZ"));
+      this.camera.quaternion.setFromEuler(this.lookEuler.set(this.lookPitch + (this.layout.cameraPitchOffsetRad ?? 0) + shake[0]!, this.lookYaw + shake[1]!, 0, "YXZ"));
     }
     this.rig.updateMatrixWorld(true);
     const eyeWorld = ext ? [0, 0, 0] as const : rotateVector(q, this.layout.eyeFromCgM as Vector3);
