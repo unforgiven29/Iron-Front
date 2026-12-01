@@ -152,7 +152,7 @@ test("MiG-29 neutral structural cockpit shell loads without page errors", async 
   const shellCanvas = page.locator("canvas.cockpit-gl");
   await expect(shellCanvas).toBeVisible();
   await expect(shellCanvas).toHaveAttribute("data-cockpit-shell", "loaded", { timeout: 15_000 });
-  await expect(shellCanvas).toHaveAttribute("data-cockpit-shell-meshes", /^(7|[8-9]|[1-9][0-9]+)$/);
+  await expect(shellCanvas).toHaveAttribute("data-cockpit-shell-meshes", /^([2-9]|[1-9][0-9]+)$/);
   await expect(shellCanvas).toHaveAttribute("data-cockpit-switch-targets", "0");
   await expect(shellCanvas).toHaveAttribute("data-cockpit-switch-ids", "");
   const frame = page.getByLabel(/cockpit view/);

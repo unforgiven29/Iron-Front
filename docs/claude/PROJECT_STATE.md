@@ -195,7 +195,7 @@ The rebuilt cockpit interior and subsequent composition-polish pass are merged i
 - MIG29_COCKPIT_LAYOUT.parts is empty, so the cockpit renderer creates zero instrument overlays and zero clickable cockpit switch targets. Aircraft-owned simulation switch definitions and keyboard/input bindings are unchanged.
 - Snapshot-derived instrument-value functions are retained as future integration data, but they are not currently rendered.
 - Geometry is still a reference-guided family-level approximation. No measured or certified 1:1 product 9.13 claim is justified; exact dimensions, eye datum and Soviet 9.13 equipment fit remain unverified.
-- Owner code: game/src/platforms/aircraft/mig29/MiG29CockpitModel.ts and MiG29Cockpit.ts. Validation: game/tests/unit/MiG29CockpitModel.test.ts, MiG29Cockpit.test.ts, and the MiG-29 blockout browser smoke test in game/tests/browser/app-shell.spec.ts.
+- Owner code: game/src/platforms/aircraft/mig29/MiG29Cockpit.ts using the shared game/src/rendering/three/SimpleCockpitShell.ts. Validation: game/tests/unit/MiG29Cockpit.test.ts, SimpleCockpitShell.test.ts, and the MiG-29 blockout browser smoke test in game/tests/browser/app-shell.spec.ts.
 
 
 
@@ -209,7 +209,7 @@ The shell-only cockpit has been revised after comparing cockpit photographs and 
 - No instruments, screens, labels, switches, knobs, buttons, levers, stick, throttle, pedals, seat padding or harnesses have been added. The cockpit remains monochrome and the MiG-29 cockpit layout has an empty parts list.
 - Angle values are visual estimates only: port outer +0.52 rad, port inner +0.28 rad, centre 0 rad, starboard −0.40 rad; console deck inward slope 0.23 rad and upright-face rake 0.16 rad. They are not published product 9.13 dimensions.
 - Research register and evidence limitations are in game/modules/planes/MiG-29A/docs/cockpit/RECONSTRUCTION_SPEC.md. Useful new leads include the DCS 9-12 manual's four-panel/vertical-plus-horizontal-console description, the GAF T.O. 1F-MIG29-1 diagrams, RAND R-4000-RC Plate 1, the Ukraine 2010 cockpit photo and the ARC Air MiG-29 walkaround.
-- Owner code and tests: game/src/platforms/aircraft/mig29/MiG29CockpitModel.ts and game/tests/unit/MiG29CockpitModel.test.ts. The geometry remains provisional; no measured or certified 1:1 product 9.13 claim is justified.
+- **Superseded:** the four-plate panel shell and its dedicated model/tests were retired; the MiG-29 now uses the same simple shared shell as the F-16 (SimpleCockpitShell.ts). The panel-angle estimates above no longer exist in code. The geometry remains provisional; no measured or certified 1:1 product 9.13 claim is justified.
 
 
 

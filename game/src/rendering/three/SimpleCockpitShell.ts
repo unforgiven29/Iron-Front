@@ -29,6 +29,8 @@ export interface SimpleCockpitShellSpec {
   readonly archAftXM: number;
   /** Canopy arch crown height above the eye, metres. */
   readonly archCrownUpM: number;
+  /** Add a blank, tilted instrument panel slab on the bulkhead (for cockpits with no panel parts of their own). */
+  readonly blankPanel?: boolean;
   /** Structure and trim colours. */
   readonly structureColor: string;
   readonly trimColor: string;
@@ -86,6 +88,12 @@ export function createSimpleCockpitShell(spec: SimpleCockpitShellSpec): THREE.Gr
   pieces.push(boxPiece("structure", [front + 0.04, 0, (spec.glareDownM + floor) / 2], [0.08, 2 * w + 0.12, floor - spec.glareDownM]));
   pieces.push(boxPiece("trim", [front + 0.35, 0, spec.glareDownM + 0.02], [0.9, 2 * w + 0.12, 0.04], -0.1));
   pieces.push(boxPiece("trim", [front - 0.05, 0, spec.glareDownM - 0.01], [0.18, 2 * w + 0.12, 0.05]));
+
+  if (spec.blankPanel) {
+    const panelH = Math.min(0.6, floor - spec.glareDownM - 0.1);
+    pieces.push(boxPiece("trim", [front - 0.06, 0, spec.glareDownM + 0.02 + panelH / 2], [0.05, 2 * w * 0.9, panelH], 0.3));
+    pieces.push(boxPiece("structure", [front - 0.02, 0, spec.glareDownM + 0.02 + panelH / 2], [0.06, 2 * w * 0.9 + 0.06, panelH + 0.04], 0.3));
+  }
 
   // Aft bulkhead and seat back with headrest.
   pieces.push(boxPiece("structure", [aft - 0.04, 0, (sill + floor) / 2 - 0.3], [0.08, 2 * w + 0.12, floor - sill + 0.6]));

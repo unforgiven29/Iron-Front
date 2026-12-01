@@ -1,9 +1,9 @@
 /**
  * MiG-29 product 9.13 cockpit presentation.
  *
- * The current cockpit is intentionally a neutral structural blockout. The procedural shell
- * provides the tub, blank instrument-panel structure, empty side-console trays, bare seat frame
- * and canopy structure. No instrument/display overlays or clickable cockpit controls are fitted.
+ * The current cockpit is intentionally a neutral structural blockout built from the shared
+ * simple shell (tub, consoles, nose deck, seat and canopy frame). No instrument/display overlays
+ * or clickable cockpit controls are fitted.
  *
  * Keep the snapshot-derived instrument sources below available for a later, separately verified
  * panel-integration pass. They are not rendered while MIG29_COCKPIT_LAYOUT.parts is empty.
@@ -13,7 +13,7 @@
  */
 import type { CockpitLayout } from "../../../rendering/three/CockpitLayout.js";
 import type { AircraftSnapshot } from "../common/FixedWingAircraft.js";
-import { createMiG29CockpitShell } from "./MiG29CockpitModel.js";
+import { createSimpleCockpitShell } from "../../../rendering/three/SimpleCockpitShell.js";
 
 export const MIG29_COCKPIT_LAYOUT: CockpitLayout = {
   aircraftId: "mig29",
@@ -22,7 +22,12 @@ export const MIG29_COCKPIT_LAYOUT: CockpitLayout = {
   fieldOfViewDeg: 60,
   cameraPitchOffsetRad: -0.21,
   structuralOnly: true,
-  buildShell: createMiG29CockpitShell,
+  buildShell: () => createSimpleCockpitShell({
+    name: "mig29-cockpit-shell",
+    halfWidthM: 0.5, sillDownM: 0.25, floorDownM: 0.9, bulkheadXM: 0.95, glareDownM: 0.16, aftXM: -0.9,
+    archFrontXM: 1.1, archAftXM: -0.9, archCrownUpM: 0.5, blankPanel: true,
+    structureColor: "#5a5d60", trimColor: "#74777a"
+  }),
   parts: []
 };
 

@@ -8,7 +8,7 @@ This document is deliberately strict. A visually convincing cockpit is not autom
 
 ## 1. Current implementation: known gaps
 
-The runtime uses an original procedural shell in `game/src/platforms/aircraft/mig29/MiG29CockpitModel.ts`, integrated through `CockpitLayout.buildShell` and `ThreeCockpitView.loadShell()`. The current version is a **neutral structural blockout**, not a finished cockpit and not a measured 1:1 asset.
+The runtime uses an original procedural shell in `game/src/rendering/three/SimpleCockpitShell.ts` (shared simple shell, parameterised in `MiG29Cockpit.ts`; the earlier detailed MiG-specific model was retired), integrated through `CockpitLayout.buildShell` and `ThreeCockpitView.loadShell()`. The current version is a **neutral structural blockout**, not a finished cockpit and not a measured 1:1 asset.
 
 - The shell contains a narrow tapered cockpit tub/floor, shaped low sidewalls and sills, four separately addressable front-panel plates with different yaw and vertical extents, true blank mounting cut-outs with recessed backing, a lower panel casing, a flat thin glare brow, a compact HUD mounting bracket, slim outboard console decks with upright inboard faces, a blank central pedestal, bare seat frame, slim canopy side rails and one aft canopy bow. The forward canopy hoop is intentionally omitted.
 - Opaque shell components use neutral grey clay, with a slightly darker grey structural under-casing. The canopy glazing remains a separate, nearly invisible transparent mesh so it does not read as a tinted dome. There is no colored paint scheme or colored control hardware.
@@ -184,7 +184,7 @@ This inventory is a coverage checklist, not permission to place undocumented equ
 
 Current procedural source:
 
-`game/src/platforms/aircraft/mig29/MiG29CockpitModel.ts`
+`game/src/rendering/three/SimpleCockpitShell.ts` (shared simple shell, parameterised in `MiG29Cockpit.ts`; the earlier detailed MiG-specific model was retired)
 
 Current integration:
 
@@ -242,7 +242,7 @@ A correct source asset can still render incorrectly. Run all of the following in
 
 ## 7. Required delivery files
 
-- `game/src/platforms/aircraft/mig29/MiG29CockpitModel.ts` — current material-batched procedural shell. Replace/extend from measured data; do not treat the current source as a final 1:1 model.
+- `game/src/rendering/three/SimpleCockpitShell.ts` (shared simple shell, parameterised in `MiG29Cockpit.ts`; the earlier detailed MiG-specific model was retired) — current material-batched procedural shell. Replace/extend from measured data; do not treat the current source as a final 1:1 model.
 - If a measured authored GLB supersedes the procedural source: a GLB plus an adjacent manifest with scale, axes, variant, provenance, license, node and texture inventory.
 - `assets/cockpit/source-register.json` — page/figure/photo references and evidence labels.
 - `assets/cockpit/measurement-report.md` — measured dimensions, datums, uncertainty and unresolved values.
